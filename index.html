@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Timer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 50%, #a5d6a7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(129, 199, 132, 0.3);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            border: 3px solid #c5e1a5;
+        }
+        h1 { color: #558b2f; font-size: 2.5rem; margin-bottom: 10px; font-weight: 700; }
+        .subtitle { color: #7cb342; font-size: 1rem; margin-bottom: 30px; }
+        .timer-display {
+            background: linear-gradient(145deg, #dcedc8, #c5e1a5);
+            border-radius: 50%;
+            width: 250px;
+            height: 250px;
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 4px 15px rgba(0,0,0,0.1), 0 8px 25px rgba(129,199,132,0.4);
+            border: 5px solid #aed581;
+        }
+        .time { font-size: 4rem; font-weight: 700; color: #33691e; }
+        .mode { font-size: 1.1rem; color: #689f38; margin-top: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; }
+        .controls { display: flex; gap: 15px; justify-content: center; margin-bottom: 30px; }
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-primary {
+            background: linear-gradient(145deg, #8bc34a, #689f38);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 195, 74, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(139, 195, 74, 0.5); }
+        .btn-secondary {
+            background: #f1f8e9;
+            color: #558b2f;
+            border: 2px solid #aed581;
+        }
+        .btn-secondary:hover { background: #dcedc8; }
+        .settings {
+            background: #f1f8e9;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        .settings h3 { color: #33691e; margin-bottom: 20px; font-size: 1.2rem; }
+        .input-group { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .input-field { display: flex; flex-direction: column; align-items: center; }
+        .input-field label { color: #689f38; font-size: 0.9rem; margin-bottom: 8px; font-weight: 600; }
+        .input-field input {
+            width: 80px;
+            padding: 12px;
+            border: 2px solid #c5e1a5;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #33691e;
+            background: white;
+        }
+        .input-field input:focus {
+            outline: none;
+            border-color: #8bc34a;
+            box-shadow: 0 0 10px rgba(139, 195, 74, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍅 Pomodoro</h1>
+        <p class="subtitle">Stay focused, take breaks</p>
+        
+        <div class="timer-display">
+            <div class="time" id="timeDisplay">30:00</div>
+            <div class="mode" id="modeDisplay">Work</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" id="startBtn" onclick="toggleTimer()">Start</button>
+            <button class="btn-secondary" onclick="resetTimer()">Reset</button>
+        </div>
+
+        <div class="settings">
+            <h3>⚙️ Timer Settings (minutes)</h3>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Work Time</label>
+                    <input type="number" id="workTime" value="30" min="1" max="120">
+                </div>
+                <div class="input-field">
+                    <label>Break Time</label>
+                    <input type="number" id="breakTime" value="5" min="1" max="60">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timer = null;
+        let isRunning = false;
+        let isWorkMode = true;
+        let timeLeft = 30 * 60;
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            document.getElementById('timeDisplay').textContent = formatTime(timeLeft);
+            document.getElementById('modeDisplay').textContent = isWorkMode ? 'Work' : 'Break';
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timer);
+                isRunning = false;
+                document.getElementById('startBtn').textContent = 'Start';
+            } else {
+                const workMinutes = parseInt(document.getElementById('workTime').value) || 30;
+                const breakMinutes = parseInt(document.getElementById('breakTime').value) || 5;
+                
+                if (timeLeft === 0 || (isWorkMode && timeLeft === workMinutes * 60) || (!isWorkMode && timeLeft === breakMinutes * 60)) {
+                    timeLeft = isWorkMode ? workMinutes * 60 : breakMinutes * 60;
+                }
+                
+                isRunning = true;
+                document.getElementById('startBtn').textContent = 'Pause';
+                timer = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        clearInterval(timer);
+                        isRunning = false;
+                        isWorkMode = !isWorkMode;
+                        document.getElementById('startBtn').textContent = 'Start';
+                        alert(isWorkMode ? 'Break is over! Time to work.' : 'Work session complete! Take a break.');
+                        timeLeft = isWorkMode ? (parseInt(document.getElementById('workTime').value) || 30) * 60 : (parseInt(document.getElementById('breakTime').value) || 5) * 60;
+                        updateDisplay();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            isWorkMode = true;
+            const workMinutes = parseInt(document.getElementById('workTime').value) || 30;
+            timeLeft = workMinutes * 60;
+            document.getElementById('startBtn').textContent = 'Start';
+            updateDisplay();
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
